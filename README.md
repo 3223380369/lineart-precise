@@ -162,6 +162,9 @@ python -m lineart in.jpg -o out.png --semantic-map sketch_response.png
 # 内置神经语义（v1.17.0+；v1.24.0 起双权重随仓库 models/ 附带，
 # EXE 打包内置，无需自备）
 python -m lineart in.jpg -o out.png --semantic neural
+# 矢量转换去颜色（v1.29.2 默认开启；116 图实测结构覆盖 +0.048 零败，
+# 显式关闭回退旧行为）
+python -m lineart in.jpg -o out.png --semantic ensemble --vectorize-mask
 # 源码运行需 pip install onnxruntime；EXE 已内置 ORT 运行时
 # 权重查找链：LINEART_NEURAL_MODEL 环境变量 / ~/.lineart/ / 仓库 models/
 # （--neural-model 可显式覆盖）
@@ -222,17 +225,19 @@ process_video("clip.mp4", "out.mp4", LineArtParams())
 ## 测试与演示
 
 ```bash
-python -m pytest tests/ -q            # 133 项精度/鲁棒性/场景/shape路线/神经语义测试（+20 子测试）
+python -m pytest tests/ -q            # 160 项精度/鲁棒性/场景/shape路线/神经语义/矢量化测试（+子测试）
 python demo/run_demo.py               # 全部合成场景 + 三模式对比 + 场景自适应演示
 ```
 
 ## 项目结构
 
+> 完整结构与版本变更摘要见 [codebase-structure.md](codebase-structure.md)（本文档树为速览）
+
 ```
 lineart-precise/
 ├── lineart/
 │   ├── __init__.py        # 公共 API + 版本
-│   ├── __main__.py        # CLI（含 --gui / --batch / --output-svg / --selfcheck）
+│   ├── __main__.py        # CLI（含 --gui / --batch / --output-svg / --selfcheck / --vectorize-mask）
 │   ├── selfcheck.py       # 功能可用性自检（14 项端到端检测，CI 产物门禁）
 │   ├── params.py          # 参数契约（LineArtParams 唯一来源）
 │   ├── pipeline.py        # 主管线编排（语义-定位解耦 + 场景自适应 + 批量 API）
@@ -254,7 +259,7 @@ lineart-precise/
 │   │   ├── flow.py        #   ETF 流场 + FDoG 流线语义（Kang et al.，多尺度融合）
 │   │   ├── xdog.py        #   多尺度软阈值 XDoG
 │   │   ├── adaptive.py    #   Sauvola 自适应阈值（拍照手绘/扫描文档）
-│   │   └── neural.py      #   可选神经语义先验接口
+│   │   └── neural/         # 神经语义包（v1.22.0 拆包）：informative 推理 / dexined INT8 / ensemble gated noisy-OR 融合 / postprocess 滞回双脊线 / vectorize 矢量转换去颜色（v1.29.2 默认开启）
 │   ├── localization/      # 定位层：线响应 → 亚像素线稿（线在哪里，精度保证）
 │   │   ├── gradient.py    #   梯度算子（Sobel / Farid-Simon 5x5 最优导数）
 │   │   ├── edges.py       #   梯度验证/NMS/滞回/骨架/连通域清理/网格去除
@@ -275,6 +280,12 @@ lineart-precise/
 ```
 
 ## 重构历史
+
+### v1.29.2
+- **默认开启矢量转换去颜色**（116 图参数优化驱动）：`vectorize_mask` 默认 False→True——GT 图 F1 0.8115→0.8323（+0.021）、Recall +0.085；112 张真实图结构覆盖 0.5501→0.5982（+0.048），108 胜 4 平 0 负（零败）；代价噪率 0.0015→0.0030（仍仅 0.3%）。sharpen_output 扫描（0.15/0.4）均无有意义收益维持 0.3。显式 `vectorize_mask=False` 回退。`test_noise_controlled_vs_raw_sum` 显式关闭矢量化保持 v1.22.0 融合噪线契约测量域。基准集扩至 116 图（82 张 picsum 真实照片入库）
+
+### v1.29.1
+- **矢量转换去颜色（渲染前矢量化）**：新增 `lineart/semantics/neural/vectorize.py`（第 5 模块）——吸收图片转 CAD / R2V 矢量化领域技术组件（R2V-CAD Savitzky-Golay 亚像素平滑+基元拟合+闭合保证、SketchForge 免训练逐图优化、Bezier Splatting 沿曲线采样），在渲染**前**对 neural mask 矢量化（去颜色），由原项目渲染路线做唯一一次抗锯齿光栅化。34 图基准：真实图结构覆盖 +0.0494、碎片 -2.565、全图无崩溃。架构教训：v1.29.0 渲染**后**重矢量化再重 splat 是 lossy 重栅格化（全指标退化已否决回退）——矢量化位置决定成败
 
 ### v1.16.0
 - **Android 场景预设**：首页新增预设卡片（通用/CAD/插画/照片）一键映射管线 `scene`（auto/lineart/sketch/photo），切换即显示场景说明；手动调过的参数仍优先于预设（v1.13.0 覆盖语义不变）
