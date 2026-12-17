@@ -1,14 +1,32 @@
-# lineart-precise v1.28.1
+# lineart-precise v1.29.1
 
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.29.1 矢量转换去颜色（渲染前矢量化）
+
+**架构**：在渲染**前**对 neural mask 做矢量化（去颜色），再走原项目渲染路线（`refine_and_render` / `_render_splat`）做**唯一一次**抗锯齿光栅化。吸收图片转 CAD / R2V 矢量化领域技术组件：
+- **R2V-CAD**：Savitzky-Golay 亚像素平滑 + 基元拟合（直线/圆弧）+ 闭合保证
+- **SketchForge**：免训练逐图优化（纯后处理不重训模型）
+- **Bezier Splatting**：沿曲线采样栅格化
+
+**与 v1.29.0 的架构区别**：v1.29.0（已否决回退）在渲染**后**重矢量化再重 splat，是 lossy 重栅格化，34 图基准全指标退化（ΔF1 -0.10）。v1.29.1 在渲染前矢量化 mask，只有一次光栅化，不丢墨。
+
+**34 图基准（neural 语义，vectorize_mask False vs True）**：
+- 合成图（4 张有真值）：ΔF1 = **+0.0024**，ΔRecall = +0.0117，ΔPrecision = -0.0038
+- 真实图（30 张）：Δ结构覆盖 = **+0.0494**，Δ墨占 = +0.0261，Δ噪率 = +0.0012，Δ碎片 = **-2.565**（碎片减少）
+- **34/34 图无崩溃**，结构覆盖与墨占比净提升，碎片减少
+
+**面积保护**：实心 blob（轮廓是外边界，平滑会收缩丢面积）自动回退保留原始 mask 区域，只对细线轮廓做矢量化平滑。
+
+**参数**：`vectorize_mask: bool = False`（默认关闭，不改变既有行为）；CLI `--vectorize-mask`。binary/shape 路线跳过（与 sharpen_output 同语义）。
 
 ## 下载
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.28.1-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.28.1-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.28.1-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.29.1-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.29.1-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.29.1-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 

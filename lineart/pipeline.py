@@ -242,6 +242,15 @@ def _render_canvas_gray(strength, ink, mag, gx, gy, mag_d, gx_d, gy_d,
         # 不走原图 NMS——神经置信峰位与原图梯度峰位错开 1~4px，
         # 强联合会砍掉大部分召回（交集实测仅 11%）。
         mask = neural_postprocess(ink, p)
+        # v1.29.1 矢量转换去颜色：在渲染前对 mask 做矢量化（轮廓
+        # 平滑+基元拟合+栅格化回干净 mask），去除栅格化锯齿伪影
+        # （去颜色）。只产出干净 boolean mask，由原项目渲染路线做
+        # 唯一一次抗锯齿光栅化——与 v1.29.0 在渲染后重矢量化再重
+        # splat（lossy 重栅格化丢墨）的架构相反。binary/shape 路线
+        # 跳过（与 sharpen_output 同语义）。
+        if p.vectorize_mask:
+            from .semantics.neural.vectorize import vectorize_mask
+            mask = vectorize_mask(mask)
     else:
         mask = _build_mask(strength, mag_d, gx_d, gy_d, p)
     # pixel 场景的最近邻预放大已产生整数过渡带，SSR 的软墨会破坏

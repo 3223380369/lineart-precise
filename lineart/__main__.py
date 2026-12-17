@@ -142,6 +142,9 @@ def _build_parser():
                     help="输出 SVG 矢量格式（默认输出 PNG）")
     ap.add_argument("--simplify-tol", type=float, default=1.0,
                     help="SVG 输出道格拉斯-普克简化容差（像素），默认 1.0")
+    ap.add_argument("--vectorize-mask", dest="vectorize_mask",
+                    action="store_true",
+                    help="v1.29.1 矢量转换去颜色：渲染前对 neural mask 矢量化（轮廓平滑+基元拟合），再走原项目渲染路线")
     return ap
 
 

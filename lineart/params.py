@@ -45,3 +45,4 @@ class LineArtParams:
     shape_closing: int = 1  # shape 路线外形清理的闭运算尺寸（1=最小，保外形；0=关闭）
     neural_model: Optional[str] = None  # semantic="neural"/"dexined" 时的 ONNX 权重路径（None=自动搜索：环境变量 LINEART_NEURAL_MODEL/LINEART_DEXINED_MODEL / ~/.lineart/ 对应 onnx / 仓库 models/）
     dexined_scale: str = "auto"  # v1.21.0 semantic="dexined" 推理分辨率倍率：auto=场景路由（lineart/blueprint/pixel→2x 高分辨率，photo/sketch→1x）| "1" | "2"（2x 封顶 960x1280，清晰边缘定位 -43%/锐度 +95%，约 3.6x 慢）
+    vectorize_mask: bool = False  # v1.29.1 矢量转换去颜色：在渲染前对 neural mask 做矢量化（Savitzky-Golay 轮廓平滑+Douglas-Peucker 简化+直线/圆弧基元拟合+栅格化回干净 mask），去除栅格化锯齿伪影。只产出干净 boolean mask，由原项目渲染路线做唯一一次抗锯齿光栅化（与 v1.29.0 渲染后重矢量化 lossy 架构相反）。纯后处理不重训模型；精度优先；binary/shape 路线跳过
