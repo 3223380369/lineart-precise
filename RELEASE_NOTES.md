@@ -1,4 +1,4 @@
-# lineart-precise v1.28.2
+# lineart-precise v1.28.1
 
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
 
@@ -6,9 +6,9 @@
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.28.2-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.28.2-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.28.2-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.28.1-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.28.1-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.28.1-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 
@@ -78,18 +78,6 @@ lineart.exe photo.jpg -o out.svg --output-svg
 - Android 端超大图（>4096px）耗时较长，已在后台线程执行，请耐心等待状态栏提示
 
 ## 版本日志
-## v1.28.2（2026-12-17）：修复超宽/超高图统计推理 OOM 隐患
-
-**背景**（用户指令「解析现在项目的神经语义和微调核心」）：代码解析过程中发现 informative 全局归一化统计推理的降采样判断缺陷。
-
-### 缺陷与修复
-
-`_build_global_norm_session` 的统计推理输入判断用 `min(h,w) <= ds_size`：超宽/超高图（如 4000×800，短边 800≤896）不降采样，统计整图前向激活 ~4.96GB 超出 4GB 预算——正是分块方案要保护的场景，大图触发 tiling 路径后统计推理反而整图前向（OOM 风险）。
-
-修复：抽取 `_stats_input_image`（长边判断 `max(h,w) <= ds_size`，超限等比缩到 896）。常规大图（2048×1536 / 1200×1200）行为不变（原本就按长边缩放），仅超宽/超高场景从"不缩"变"缩"。
-
-验证：新增 4 项纯逻辑单测（超宽/超高/小图原样/常规大图等比）+ 神经语义模块全量回归 47 项分批通过（含 global_norm 精度 33.7s、2048×1536 e2e 37.6s 重测试）。Android 端无此路径（固定 TILE 分块 + pad-to-4，无全局统计推理），不受影响。
-
 ## v1.28.1（2026-10-22）：基准扩至 34 图——官方分布内验证 + 训练目标认知修正
 
 **背景**（用户指令「继续搜集更多不同类型照片调试，继续联网搜集最新知识研究优化清晰度和保真性」）：联网下载**双模型官方测试图**（最贴近训练分布的样本）扩基准 26→34 图，并调研 DexiNed/informative-drawings 官方资料。

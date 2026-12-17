@@ -155,24 +155,6 @@ def _get_stats_session(model_path):
     return _STATS_SESSION["sess"]
 
 
-def _stats_input_image(bgr, ds_size=_DS_SIZE):
-    """统计量推理输入图：长边 ≤ ds_size 直接用原图，否则等比缩到 ds_size。
-
-    v1.28.2 修复：原判断 min(h,w) <= ds_size 会漏放超宽/超高图——
-    如 4000×800（短边 800≤896）不缩放，统计推理整图前向激活
-    ~4.96GB 超出 4GB 预算（正是分块方案要保护的场景）。改为按
-    长边判断：仅 max(h,w) ≤ ds_size 才用原图。常规大图（如
-    2048×1536、1200×1200）行为不变（原本就按长边缩放）。
-    """
-    h, w = bgr.shape[:2]
-    if max(h, w) <= ds_size:
-        return bgr
-    scale = ds_size / max(h, w)
-    return cv2.resize(bgr, (max(1, int(w * scale)),
-                            max(1, int(h * scale))),
-                      interpolation=cv2.INTER_AREA)
-
-
 def _build_global_norm_session(model_path, bgr, ds_size=_DS_SIZE):
     """用降采样图估计全局 InstanceNorm 统计量，创建固定归一化模型。
 
@@ -186,7 +168,14 @@ def _build_global_norm_session(model_path, bgr, ds_size=_DS_SIZE):
     from onnx import helper, numpy_helper, TensorProto
     import onnxruntime as ort
 
-    bgr_ds = _stats_input_image(bgr, ds_size)
+    h, w = bgr.shape[:2]
+    if min(h, w) <= ds_size:
+        bgr_ds = bgr
+    else:
+        scale = ds_size / max(h, w)
+        bgr_ds = cv2.resize(bgr, (max(1, int(w * scale)),
+                                  max(1, int(h * scale))),
+                            interpolation=cv2.INTER_AREA)
     rgb = cv2.cvtColor(bgr_ds, cv2.COLOR_BGR2RGB)
     x = np.transpose(rgb.astype(np.float32) / 255.0, (2, 0, 1))[None]
 

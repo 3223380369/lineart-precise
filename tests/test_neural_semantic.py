@@ -94,45 +94,6 @@ class TestNeuralPostprocess:
         assert mask10.any() and not mask50.any()
 
 
-class TestStatsInputImage:
-    """v1.28.2 统计量推理输入图契约（纯逻辑，CI 无权重可跑）。
-
-    _build_global_norm_session 的降采样决策——原实现 min(h,w)<=ds_size
-    会漏放超宽/超高图（4000×800 不缩放，统计整图前向激活 ~4.96GB
-    超出 4GB 预算，OOM 风险）。修复后按长边判断。
-    """
-
-    def test_ultra_wide_downsampled(self):
-        """短边 ≤ ds_size 但长边很大的图必须降采样（缺陷场景）。"""
-        from lineart.semantics.neural.informative import _stats_input_image
-        bgr = np.full((800, 4000, 3), 235, np.uint8)  # 800≤896 但 4000 超预算
-        ds = _stats_input_image(bgr, 896)
-        assert max(ds.shape[:2]) <= 896, (
-            f"超宽图未降采样: shape={ds.shape[:2]}（统计整图前向将超内存预算）")
-
-    def test_ultra_tall_downsampled(self):
-        """超高图对称场景同样降采样。"""
-        from lineart.semantics.neural.informative import _stats_input_image
-        bgr = np.full((4000, 800, 3), 235, np.uint8)
-        ds = _stats_input_image(bgr, 896)
-        assert max(ds.shape[:2]) <= 896
-
-    def test_small_image_untouched(self):
-        """长边 ≤ ds_size 的小图原样返回（不引入重采样偏差）。"""
-        from lineart.semantics.neural.informative import _stats_input_image
-        bgr = np.full((600, 800, 3), 235, np.uint8)
-        ds = _stats_input_image(bgr, 896)
-        assert ds is bgr
-
-    def test_typical_large_image_downsampled(self):
-        """常规大图（1200×1200，既有精度测试场景）行为不变：按长边缩放。"""
-        from lineart.semantics.neural.informative import _stats_input_image
-        bgr = np.full((1200, 1200, 3), 235, np.uint8)
-        ds = _stats_input_image(bgr, 896)
-        assert max(ds.shape[:2]) <= 896
-        assert min(ds.shape[:2]) == 896  # 等比缩放（正方形→正方形）
-
-
 class TestNeuralSemanticErrors:
     """权重缺失时的报错契约（CI 无权重环境可跑）。"""
 
