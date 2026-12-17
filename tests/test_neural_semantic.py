@@ -903,7 +903,12 @@ class TestEnsembleSemantic:
         img = cv2.imread(path)
 
         def ink_px(sem):
-            out = to_lineart(img, LineArtParams(semantic=sem, scene="off"))
+            # v1.29.2 默认开启矢量转换去颜色（召回增强，端到端墨量
+            # 由 116 图基准噪率 0.003 独立监控）。本契约测量的是
+            # v1.22.0 融合阶段的噪线控制，显式关闭矢量化保持原
+            # 测量域，与矢量化解耦。
+            out = to_lineart(img, LineArtParams(semantic=sem, scene="off",
+                                                vectorize_mask=False))
             m = out < 128 if out.ndim == 2 else (out.max(axis=2) < 128)
             return m.sum()
 

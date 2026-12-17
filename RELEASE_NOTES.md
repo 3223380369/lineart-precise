@@ -1,6 +1,19 @@
-# lineart-precise v1.29.1
+# lineart-precise v1.29.2
 
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.29.2 默认开启矢量转换去颜色（116 图参数优化）
+
+**116 张不同类型图片参数优化实测**（34 张既有基准 + 82 张 picsum 真实照片，覆盖风景/人物/建筑/动植物/城市自然分布）：
+
+| 配置 | GT 图 F1 | 真实图结构覆盖 | 胜率（112 张真实图 vs 基线） |
+|---|---|---|---|
+| 基线（vectorize_mask=False） | 0.8115 | 0.5501 | — |
+| **vectorize_mask=True** | **0.8323 (+0.021)** | **0.5982 (+0.048)** | **108 胜 4 平 0 负** |
+| sharpen_output 0.4 | 0.8115 | 0.5495 | 110/112 负（维持 0.3） |
+| sharpen_output 0.15 | 0.8115 | 0.5511 | +0.001 噪声级（维持 0.3） |
+
+**变更**：`vectorize_mask` 默认值 False → **True**。GT 图 Recall +0.085（矢量召回更多线），真实图结构覆盖 96.4% 胜率 + 3.6% 平局、**零败**；代价噪率 0.0015→0.0030（仍仅 0.3%）。显式传 `vectorize_mask=False` 回退关闭。
 
 ## v1.29.1 矢量转换去颜色（渲染前矢量化）
 
@@ -24,9 +37,9 @@
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.29.1-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.29.1-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.29.1-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.29.2-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.29.2-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.29.2-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 
