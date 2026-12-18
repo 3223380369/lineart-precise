@@ -142,20 +142,21 @@ def test_pipeline_vectorize_mask_shape_skipped():
     assert r.shape == (120, 160)
 
 
-def test_pipeline_vectorize_mask_default_on():
-    """v1.29.2 默认 vectorize_mask=True（116 图实测 108 胜 4 平 0 负）。"""
+def test_pipeline_vectorize_mask_default_off():
+    """v1.29.4 默认 vectorize_mask=False——用户实测锐度量化否决 v1.29.2
+    默认开启：fillPoly 把滞回双脊线间隙填实，FWHM +11.8% 主观模糊。"""
     img = np.random.randint(0, 256, (120, 160, 3), dtype=np.uint8)
     p = LineArtParams(semantic="neural")
-    assert p.vectorize_mask is True
+    assert p.vectorize_mask is False
     r = to_lineart(img, p)
     assert r.shape == (120, 160)
 
 
-def test_pipeline_vectorize_mask_explicit_off():
-    """显式 vectorize_mask=False 可回退关闭（旧行为）。"""
+def test_pipeline_vectorize_mask_explicit_on():
+    """显式 vectorize_mask=True 仍可用（召回优先场景自选）。"""
     img = np.random.randint(0, 256, (120, 160, 3), dtype=np.uint8)
-    p = LineArtParams(semantic="neural", vectorize_mask=False)
-    assert p.vectorize_mask is False
+    p = LineArtParams(semantic="neural", vectorize_mask=True)
+    assert p.vectorize_mask is True
     r = to_lineart(img, p)
     assert r.shape == (120, 160)
 

@@ -1,6 +1,20 @@
-# lineart-precise v1.29.3
+# lineart-precise v1.29.4
 
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.29.4 矢量化默认回退（用户实测锐度否决）
+
+**用户实测反馈**："加入矢量后还不如原来的没加时候，很模糊"。锐度量化验证（10 张代表图）**客观确认**：
+
+| 指标 | vec=True | vec=False | 判定 |
+|---|---|---|---|
+| 墨线宽度 FWHM | 7.87px | 7.04px | **线变粗 +11.8%**（pencil_sketch +40%） |
+| Laplacian 方差 | 20840 | 21451 | 整体锐度 -2.9% |
+| 过渡带宽度 | 1.84px | 1.68px | 边缘变软 |
+
+**根因**：矢量化 fillPoly 把滞回双脊线间隙填实成宽带，渲染线宽从脊线间距变为轮廓外沿。v1.29.2 的召回增益（结构覆盖 +0.048）**来源即线粗化**——粗线覆盖更多边缘点，召回↑但主观模糊。bench 结构覆盖指标衡量召回不衡量锐度，指标盲区由用户实测发现。
+
+**变更**：`vectorize_mask` 默认 True→**False**（恢复 v1.29.1 锐利输出为默认）。矢量化保留为可选功能：召回优先场景显式传 `vectorize_mask=True` 或 CLI `--vectorize-mask` 开启。
 
 ## v1.29.3 健壮性全面升级
 
@@ -46,9 +60,9 @@
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.29.3-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.29.3-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.29.3-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.29.4-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.29.4-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.29.4-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 
