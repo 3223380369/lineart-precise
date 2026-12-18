@@ -307,6 +307,16 @@ def to_lineart(img_bgr, params=None, semantic_map=None):
     neural_source = (semantic_map is not None
                      or p.semantic in ("neural", "dexined", "ensemble"))
     neural_ink = None
+    if neural_source and p.prenorm in ("otsu", "adaptive") \
+            and semantic_map is None:
+        # v1.31.0 R2V 式归一化前置（显式 opt-in）：任意图→白底黑线
+        # 归一化图→神经二次提取。灰度渐变域（水墨/素描）实测 +24~29pp；
+        # 线条域 -21pp 禁用（标定数据见 semantics/neural/prenorm.py）。
+        # semantic_map 路径跳过（Android ink 图已归一化，再归一化破坏）。
+        # 归一化图作为第二阶段全程输入（用户两阶段架构：第一阶段的
+        # 输出即第二阶段的输入）。
+        from .semantics.neural.prenorm import prenorm_normalize
+        img = prenorm_normalize(img, p.prenorm)
     if p.semantic == "neural":
         neural_ink = neural_semantic(img, p.neural_model)
     elif p.semantic == "dexined":

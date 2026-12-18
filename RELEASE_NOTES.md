@@ -1,6 +1,22 @@
-# lineart-precise v1.30.0
+# lineart-precise v1.31.0
 
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.31.0 R2V 式两阶段归一化前置（prenorm，灰度渐变域 +24~29pp）
+
+**架构（用户提案验证实施）**：任意图 → R2V 式归一化（Bilateral 保边去噪 + 底色自适应反转 + 二值化 + 断线修复 + 软边）→ 白底黑线归一化图 → 神经语义二次提取。吸收 R2V-CAD preprocessor.py 组件（OTSU/adaptive 二值化、Bilateral、repair_broken_lines）。
+
+**实测（4 GT 图，ensemble）**：
+| 域 | 直接 | 归一化前置 |
+|---|---|---|
+| 水墨 ink_guofeng | 0.557 | **0.792（+24pp）** |
+| 素描 pencil_sketch | 0.603 | **0.888（+29pp）** |
+| 风景 landscape_syn | 0.518 | **0.758（+24pp）** |
+| 动漫 anime_manga（线条域） | 0.851 | 0.640（**禁用域**） |
+
+**参数**：`prenorm: str = "off"`——默认关闭（**精度优先**：渐变差/中间调判据标定均无可靠区分度，4 样本不足以支撑自动路由，v1.29.2/v1.29.4 误伤教训）；灰度域用户显式 `prenorm="adaptive"`（推荐）或 `"otsu"` 开启；线条域禁用。semantic_map 路径自动跳过（Android ink 图已归一化）；非法值回退 off。独立容器不需要（传统 CV 毫秒级端侧可行）。
+
+**工具**：`benchmarks/prenorm_calib.py`（判据标定可复现）；`tests/test_prenorm.py` 6 项契约守护。
 
 ## v1.30.0 场景路由语义化——CAD 预设细线场景修复
 
@@ -78,9 +94,9 @@
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.30.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.30.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.30.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.31.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.31.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.31.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 
