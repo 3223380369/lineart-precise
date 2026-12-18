@@ -127,6 +127,28 @@ jobs:
         run: gradle :app:assembleRelease --no-daemon
       - name: Check APK exists
         run: test -s android/app/build/outputs/apk/release/app-release.apk
+      - name: Verify APK signature
+        run: |
+          # v1.35.1：签名状态固化输出（用户端 Chrome+VPN 下载截断报
+          # "该安装包未包含任何证书"——CI 侧先证明构建产物签名有效，
+          # 截断传输问题与构建问题就此定界）
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          echo "== 文件大小 =="; ls -la "$APK"
+          echo "== META-INF 签名文件（v1 方案）=="
+          python3 - << 'EOF'
+          import zipfile
+          apk = zipfile.ZipFile("android/app/build/outputs/apk/release/app-release.apk")
+          meta = [n for n in apk.namelist() if n.startswith("META-INF/")]
+          signed = [n for n in meta if n.endswith((".RSA", ".DSA", ".EC"))]
+          print("META-INF 项数:", len(meta))
+          print("v1 签名块:", signed if signed else "缺失")
+          assert signed, "v1 签名块缺失——APK 未签名！"
+          print("manifest:", [n for n in meta if n.endswith(("SF", "MF"))])
+          EOF
+          echo "== 证书内容（keytool）=="
+          keytool -printcert -jarfile "$APK" | head -20
+          echo "== SHA256 指纹（用户端校验用）=="
+          sha256sum "$APK"
       - name: Verify lineart package inside APK
         run: |
           python3 - << 'EOF'
