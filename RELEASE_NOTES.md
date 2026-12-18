@@ -1,5 +1,23 @@
-# lineart-precise v1.34.0
+# lineart-precise v1.35.0
 
+高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.35.0 Android Material 3 主题迁移 + DayNight 深浅自适应
+
+**联网研究**（material-components-android docs/adaptive/CanonicalLayouts + M3 主题迁移）：Theme.AppCompat → **Theme.Material3.DayNight**——系统深浅色自动适配（M3 色彩角色系统 colorSurface/colorOnSurface 成对切换，解决 v1.14.0 固定浅色时代"DayNight 对比度崩溃"的根因——色彩角色成对切换而非属性残留）。
+
+**实施**：
+- `material:1.11.0` 依赖（Google Maven，CI 已证可达）
+- themes.xml M3 化：colorPrimary/colorOnPrimary/colorSurface/colorOnSurface M3 角色映射到项目色板
+- **values-night/colors.xml 深色色板**：高对比深灰分层（bg_page #121212/bg_card #1E1E1E）、accent 提亮（#8AB4F8 深底对比度）、status 色适配
+- 预览主题保持黑底沉浸（线稿对比度最佳，深浅模式恒定）
+- **桌面 GUI** 维持 v1.32.0 动态自适应（屏幕比例 90% 居中/F11 全屏/面板自适应）+ **CLI** 输出结构统一（三线一致）
+
+**验证**：Android 静态验证套件全过（themes/colors XML 解析、M3 主题断言、strings 引用一致性）；material 1.11.0 Google Maven 可达性（CI 已证）。
+
+**后续（v1.36 候选）**：sw600dp 宽屏 Supporting Panel 双栏布局（预览迁入主布局大重构，需视觉验证支持——本轮不做避免不可验证交付）。
+
+## v1.34.0 ORT session 统一工厂（健壮性加强·联网研究落地）
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
 
 ## v1.34.0 ORT session 统一工厂（健壮性加强·联网研究落地）
@@ -166,9 +184,9 @@
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.34.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.34.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.34.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.35.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.35.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.35.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 
