@@ -1,5 +1,20 @@
-# lineart-precise v1.35.0
+# lineart-precise v1.36.0
 
+高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.36.0 用户实测三项修复（M3 按钮 + 权重守卫 + 签名验证）
+
+**用户实测驱动**（安装截图 1000503101 + 运行截图 1000503103）：
+
+**1. M3 主题按钮样式回归修复**：Theme.Material3 下平台 Button 自动映射胶囊样式（内边距/字号变化）→ 底部三按钮"转换为线稿"换行两行+"稿"字截断。修复：全部 8 个 Button 加 `maxLines=1` + `autoSizeTextType=uniform`（10-15sp 自适应——系统大字/注音模式免疫）+ 底部按钮区间距。
+
+**2. 场景路由语义覆盖的权重可得性守卫**（Android FileNotFoundError 回归）：运行截图红色横幅"ensemble 融合语义需双权重齐备"——根因链：场景路由覆盖 semantic=ensemble（blueprint 修复）→ Python 管线 ensemble → 权重搜索链仓库 models/ 第三级在 Android Chaquopy 环境不可得 → 崩。修复：`_apply_scene` 语义覆盖前判目标语义权重可得性（ensemble→ensemble_available / dexined→dexined_available），不可得时不覆盖回退调用方语义——**Android 回退 fdog 传统链不再崩，桌面有权重覆盖生效**，双向验证 ✓。通用守卫（非硬编码特判）。
+
+**3. CI APK 签名状态固化验证**（安装失败"未包含任何证书"定界）：Verify APK signature 步骤（META-INF v1 签名块断言 + keytool -printcert + SHA256 指纹输出）——构建产物签名有效性 CI 侧证明，传输截断问题（Chrome+VPN 下载截断高嫌疑）与构建问题就此定界。
+
+**安装提示**：若此前下载 APK 安装失败报"未包含任何证书"——**关闭 VPN 代理重新下载**（105.6MB 截断会被安装器误报无证书），下载后核对文件大小。
+
+## v1.35.0 Android Material 3 主题迁移 + DayNight 深浅自适应
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
 
 ## v1.35.0 Android Material 3 主题迁移 + DayNight 深浅自适应
@@ -184,9 +199,9 @@
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.35.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.35.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.35.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.36.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.36.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.36.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 
