@@ -197,6 +197,25 @@ def _apply_scene(img_bgr, p):
                 for f in fields(p.__class__)}
     overrides = {k: v for k, v in info.params.items()
                  if v is not None and getattr(p, k, None) == defaults.get(k)}
+    # v1.36.0 语义覆盖的权重可得性守卫（Android 回归修复）：场景路由
+    # 覆盖 semantic 前判目标语义的权重在此环境是否可得——ensemble/
+    # dexined 双权重仅在桌面文件系统（仓库 models/），Android Chaquopy
+    # 环境不可得（用户实测 FileNotFoundError 融合语义需双权重齐备）。
+    # 不可得时不覆盖（保持调用方语义，Android 回退 fdog 传统链）。
+    if "semantic" in overrides:
+        _target = overrides["semantic"]
+        try:
+            if _target == "ensemble":
+                from .semantics.neural.ensemble import ensemble_available
+                if not ensemble_available():
+                    overrides.pop("semantic")
+            elif _target == "dexined":
+                from .semantics.neural.dexined import dexined_available
+                if not dexined_available():
+                    overrides.pop("semantic")
+            # fdog/adaptive/xdog 传统语义零权重恒可得
+        except Exception:
+            overrides.pop("semantic")
     new_p = p.__class__(**{**p.__dict__, **overrides}) if overrides else p
 
     up = info.pre.get("upscale")
