@@ -1,5 +1,21 @@
-# lineart-precise v1.31.1
+# lineart-precise v1.32.0
 
+高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.32.0 桌面 GUI 动态全屏自适应 + 新功能控件首次进 UI
+
+**桌面 GUI（tkinter，v1.27.0 后首次大改）**：
+- **动态全屏自适应**：启动窗口按屏幕比例 90%（上限 1600×1000，保底 1180×760）居中；F11 全屏切换；minsize 960×640；参数面板宽度随屏幕自适应（屏宽 20%，240-320px）；预览画布窗口缩放响应（既有）。
+- **新功能控件首次进 UI**（v1.29-1.31 参数此前仅 CLI/API 可达）：
+  - **归一化前置 prenorm 下拉**（off/adaptive/otsu）——水墨/素描等灰度渐变域 +24~29pp（v1.31.0）
+  - **矢量化去颜色 checkbox**——召回↑线粗↑ trade-off 显式控制（v1.29.1/4）
+  - 参数同步 `_update_params_from_ui` 全字段映射；语义页适用性说明更新。
+
+**Android**：`bridge.convert_file` 加 `vectorize_mask` 参数透传（神经语义图路径可生效的召回增强，v1.31.1 标定默认 off 正确）；`activity_main.xml` 加「矢量化去颜色」Switch（match_parent+ScrollView 自适应已有）；`MainActivity` 控件接线。prenorm 在 Android 无生效路径（Kotlin 神经路径已跳过 + 传统链跳过）——诚实不加死参数。
+
+**验证**：GUI py_compile + AST 结构（30 方法含 F11）；Android 静态验证套件全过（XML 解析/strings 引用一致性/Kotlin 三处一致/bridge 签名）；168 项测试回归全过。
+
+## v1.31.1 blueprint 场景路由标定（ensemble 全指标最优）
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
 
 ## v1.31.1 blueprint 场景路由标定（ensemble 全指标最优）
@@ -113,9 +129,9 @@
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.31.1-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.31.1-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.31.1-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.32.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.32.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.32.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 

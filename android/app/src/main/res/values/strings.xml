@@ -65,6 +65,7 @@
     <string name="preset_hint_photo">照片 / 自然图像：FDoG 流场语义提取主体轮廓，抑制皮肤与纹理噪线</string>
     <string name="btn_share">分享</string>
     <string name="switch_uniform">统一线宽（忽略原图粗细）</string>
+    <string name="switch_vectorize">矢量化去颜色（召回↑，线略粗）</string>
 
     <!-- v1.15.0 大图预览 -->
     <string name="tap_to_preview">点击图片可全屏查看大图</string>

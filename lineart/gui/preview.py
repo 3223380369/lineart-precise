@@ -58,6 +58,11 @@ DEX_SCALE_CHOICES = [
     ("auto", "auto 场景路由"), ("1", "1 倍（480×640）"),
     ("2", "2 倍（高分辨率，更清晰）"),
 ]
+PRENORM_CHOICES = [
+    ("off", "off 关闭（默认，线条域）"),
+    ("adaptive", "adaptive 自适应（水墨/素描推荐）"),
+    ("otsu", "otsu 全局二值"),
+]
 NEURAL_SEMANTICS = ("neural", "dexined", "ensemble")
 
 
@@ -89,7 +94,15 @@ class LineArtPreviewGUI:
     def __init__(self, root: tk.Tk):
         self.root = root
         root.title("LineArt 线稿转换器 — 高精度 白底黑线")
-        root.geometry("1180x760")
+        # v1.32.0 动态全屏自适应：按屏幕比例设定初始窗口（90% 宽高、
+        # 上限 1600×1000、保底 1180×760），F11 切换全屏，窗口缩放时
+        # 预览画布与参数面板响应式调整。
+        sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
+        win_w = min(int(sw * 0.90), 1600, max(sw - 40, 1180))
+        win_h = min(int(sh * 0.90), 1000, max(sh - 80, 760))
+        root.geometry(f"{win_w}x{win_h}+{(sw - win_w) // 2}+{(sh - win_h) // 2}")
+        root.minsize(960, 640)
+        self._panel_width = min(320, max(240, int(sw * 0.20)))
 
         # 状态
         self.original_img: Optional[np.ndarray] = None
@@ -141,8 +154,8 @@ class LineArtPreviewGUI:
         body = ttk.Frame(self.root)
         body.pack(fill=tk.BOTH, expand=True, padx=6, pady=4)
 
-        # 左侧参数面板（Notebook：语义 / 传统参数）
-        panel = ttk.Frame(body, width=280)
+        # 左侧参数面板（Notebook：语义 / 传统参数；宽度随屏幕自适应）
+        panel = ttk.Frame(body, width=self._panel_width)
         panel.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 4))
         panel.pack_propagate(False)
         notebook = ttk.Notebook(panel)
@@ -224,11 +237,25 @@ class LineArtPreviewGUI:
             value=next(t for v, t in DEX_SCALE_CHOICES if v == "auto"))
         _combo("推理倍率", DEX_SCALE_CHOICES, self.dex_scale_var)
 
+        # v1.32.0：prenorm 两阶段归一化前置 + vectorize_mask 矢量化
+        # 去颜色（v1.31.0/1.29.1 新参数首次进 GUI）
+        self.prenorm_var = tk.StringVar(
+            value=next(t for v, t in PRENORM_CHOICES if v == "off"))
+        _combo("归一化前置", PRENORM_CHOICES, self.prenorm_var)
+
+        self.vectorize_var = tk.BooleanVar(value=self.params.vectorize_mask)
+        ttk.Checkbutton(page, text="矢量化去颜色（召回↑线粗↑）",
+                        variable=self.vectorize_var,
+                        command=self.on_param_change).pack(anchor=tk.W, pady=2)
+
         ttk.Separator(page).pack(fill=tk.X, pady=6)
         ttk.Label(page, foreground="#888", wraplength=240, justify=tk.LEFT,
                   text="神经链（neural/dexined/ensemble）内置权重开箱即"
                        "用；ensemble 三语义融合细节召回最高。神经链下"
                        "「参数」页滑动条无效（位置由模型响应决定）。"
+                       "归一化前置：水墨/素描等灰度渐变图选 adaptive"
+                       "（+24~29pp）；清晰线条图保持 off。矢量化去颜色："
+                       "召回↑但线略粗（锐度优先保持关）。"
                   ).pack(anchor=tk.W)
 
     def _create_param_page(self, notebook: ttk.Notebook):
@@ -293,10 +320,18 @@ class LineArtPreviewGUI:
         self.canvas.bind("<B1-Motion>", self._pan_move)
         self.canvas.bind("<MouseWheel>", self.on_mousewheel)
         self.root.bind("<Configure>", self.on_resize)
+        # v1.32.0 F11 全屏切换（电脑屏动态全屏自适应）
+        self.root.bind("<F11>", self._toggle_fullscreen)
+        self._fullscreen = False
         # 快捷键：Ctrl+O 打开 / Ctrl+Enter 转换 / Ctrl+S 导出
         self.root.bind("<Control-o>", lambda _e: self.open_image())
         self.root.bind("<Control-Return>", lambda _e: self.convert_now())
         self.root.bind("<Control-s>", lambda _e: self.export_image())
+
+    def _toggle_fullscreen(self, _event=None):
+        """F11 全屏/还原切换。"""
+        self._fullscreen = not self._fullscreen
+        self.root.attributes("-fullscreen", self._fullscreen)
 
     def _pan_start(self, event):
         self.canvas.scan_mark(event.x, event.y)
@@ -480,6 +515,10 @@ class LineArtPreviewGUI:
             v for v, t in OUTPUT_CHOICES if t == self.output_var.get())
         self.params.dexined_scale = next(
             v for v, t in DEX_SCALE_CHOICES if t == self.dex_scale_var.get())
+        # v1.32.0：prenorm / vectorize_mask 同步（GUI 首次暴露）
+        self.params.prenorm = next(
+            v for v, t in PRENORM_CHOICES if t == self.prenorm_var.get())
+        self.params.vectorize_mask = self.vectorize_var.get()
         if semantic not in NEURAL_SEMANTICS:
             self.params.detail = self.detail_var.get()
             self.params.line_sensitivity = self.line_sensitivity_var.get()

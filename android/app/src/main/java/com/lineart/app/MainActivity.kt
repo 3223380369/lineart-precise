@@ -67,6 +67,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binarySwitch: Switch
     private lateinit var shapeSwitch: Switch
     private lateinit var uniformSwitch: Switch
+    private lateinit var vectorizeSwitch: Switch
     private lateinit var neuralSwitch: Switch
     private lateinit var importNeuralButton: Button
     private lateinit var neuralStatus: TextView
@@ -175,6 +176,7 @@ class MainActivity : AppCompatActivity() {
         binarySwitch = findViewById(R.id.switch_binary)
         shapeSwitch = findViewById(R.id.switch_shape)
         uniformSwitch = findViewById(R.id.switch_uniform)
+        vectorizeSwitch = findViewById(R.id.switch_vectorize)
         neuralSwitch = findViewById(R.id.switch_neural)
         importNeuralButton = findViewById(R.id.btn_import_neural)
         neuralStatus = findViewById(R.id.neural_status)
@@ -413,7 +415,8 @@ class MainActivity : AppCompatActivity() {
                     binarySwitch.isChecked, shapeSwitch.isChecked,
                     semanticPath,
                     scene,
-                    uniformSwitch.isChecked
+                    uniformSwitch.isChecked,
+                    vectorizeSwitch.isChecked
                 ).toString()
                 resultFile = outFile
                 runOnUiThread {

@@ -22,7 +22,12 @@ lineart-precise/
 │   │   └── neural/     # 神经语义包（5 模块）：informative=informative-drawings 分块/全局归一化推理（含 _stats_input_image 超宽图统计降采样保护）、dexined=INT8 边缘+bias 反量化/动态尺寸两层图手术、ensemble=三语义 gated noisy-OR 融合（默认语义）、postprocess=共用后处理链（滞回双脊线，不做骨架化）、vectorize=v1.29.1 矢量转换去颜色（Savitzky-Golay 轮廓平滑+基元拟合+面积保护，v1.29.2 默认开启）
 │   ├── localization/   # 定位与渲染层：线响应 → 亚像素线稿——Farid/Sobel 梯度、梯度验证/NMS/滞回/骨架/连通域清理、断线桥接、亚像素精化（抛物线/高斯/Zernike+中值共识）、粗线双边缘合并、抗锯齿 splat 渲染 + shape 外形保真渲染双路线
 │   ├── io/             # 读写与导出子包：图像读写（中文路径/RGBA 合成白底）、SVG 矢量输出、视频/GIF 逐帧处理
-│   └── gui/            # tkinter 实时预览 GUI：参数滑动条实时调参
+│   └── gui/            # tkinter 实时预览 GUI（v1.32.0 动态全屏自适应）：
+                     #   启动按屏幕比例 90%（上限 1600×1000）居中，F11 全屏
+                     #   切换，minsize 960×640，面板宽度随屏幕自适应；
+                     #   控件覆盖 params 全部用户可调字段（语义/场景/输出/
+                     #   推理倍率/prenorm/vectorize_mask + 传统链滑动条），
+                     #   后台线程转换防 UI 冻结，视频首帧预览，selfcheck 入口
 ├── models/             # 双 ONNX 权重（仓库内置）：lineart.onnx 17MB（informative-drawings）+ dexined.onnx 45MB（DexiNed INT8）；神经语义自动搜索顺序：环境变量 → ~/.lineart/ → 仓库 models/
 ├── android/            # Android APK 工程（versionCode 31 / versionName 1.29.2）：管线与桌面版同源，选图→调参→转换→保存，双权重 ensemble 默认
 ├── tests/              # 单元测试（pytest，**168 项**）：亚像素精度、场景路由、粗线合并结构保真、shape 路线回归、selfcheck 14 项、神经语义分块/融合/噪线契约、DexiNed INT8 与 scale 路由、vectorize_mask 矢量化契约（16 项）、健壮性守护 TestRobustness（极小图/坏权重托底）、prenorm 归一化前置契约（6 项）
