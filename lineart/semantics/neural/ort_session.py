@@ -18,8 +18,6 @@ session（informative / dexined 静态 / dexined 动态 / stats）各自
 """
 import os
 
-import onnxruntime as ort
-
 _CPU_THREADS = None  # 延迟初始化：物理核数
 
 
@@ -34,12 +32,15 @@ def _intra_threads():
 
 
 def create_session(model_source, providers=None):
-    """统一 session 创建：显式线程治理 + spinning 禁用 + 全量图优化。
+    """统一 session 创建：线程治理 + 禁 spinning + 全量图优化。
 
-    model_source: 模型路径或序列化 bytes（图手术模型用后者）。
-    providers: 默认 CPUExecutionProvider。
-    返回: ort.InferenceSession。
+    v1.34.0 健壮性修复：import onnxruntime 必须延迟（函数内）——
+    Android Chaquopy 环境无 onnxruntime 包（Kotlin 神经路径不依赖
+    Python ORT），模块级导入会 ModuleNotFoundError（CI 实测）。
+    与 informative/dexined 的延迟导入契约一致。
     """
+    import onnxruntime as ort
+
     so = ort.SessionOptions()
     so.intra_op_num_threads = _intra_threads()
     so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
