@@ -26,7 +26,7 @@ lineart-precise/
 ├── models/             # 双 ONNX 权重（仓库内置）：lineart.onnx 17MB（informative-drawings）+ dexined.onnx 45MB（DexiNed INT8）；神经语义自动搜索顺序：环境变量 → ~/.lineart/ → 仓库 models/
 ├── android/            # Android APK 工程（versionCode 31 / versionName 1.29.2）：管线与桌面版同源，选图→调参→转换→保存，双权重 ensemble 默认
 ├── tests/              # 单元测试（pytest，**168 项**）：亚像素精度、场景路由、粗线合并结构保真、shape 路线回归、selfcheck 14 项、神经语义分块/融合/噪线契约、DexiNed INT8 与 scale 路由、vectorize_mask 矢量化契约（16 项）、健壮性守护 TestRobustness（极小图/坏权重托底）、prenorm 归一化前置契约（6 项）
-├── benchmarks/         # 基准脚本（4 个活跃 + archive/ 归档）：perf_v13.py 六节精度基准、stress_test.py 60 项传统链压测、**stress_neural.py 30 项神经链+矢量化专项压测（v1.29.3）**、**thinline_route.py 细线截图场景路由标定（v1.30.0）**、**prenorm_calib.py 归一化前置判据标定（v1.31.0）**、bench_shape_route.py
+├── benchmarks/         # 基准脚本（4 个活跃 + archive/ 归档）：perf_v13.py 六节精度基准、stress_test.py 60 项传统链压测、**stress_neural.py 30 项神经链+矢量化专项压测（v1.29.3）**、**thinline_route.py 细线截图场景路由标定（v1.30.0）**、**prenorm_calib.py 归一化前置判据标定（v1.31.0）**、**domain_calib.py 分域路由标定（v1.31.1）**、bench_shape_route.py
 ├── demo/               # 演示与基准：samples/ 14 张官方样本、bench/ **170 张参数优化基准图**（4 张合成带真值 + 166 张真实图：82 张 picsum 下载 + 54 张 OpenCV 官方样本库 + 30 张混合真实/合成）、bench_eval.py 基准评估（GT F1 / 结构覆盖/噪率/墨占/碎片）、gen_bench.py 合成器
 ├── pyproject.toml      # 包元数据 + 依赖声明（core: opencv+numpy；accel: numba；dev: pytest）+ 打包子包声明 + pytest 配置
 ├── requirements.txt    # 运行依赖清单（numba 注释可选；onnxruntime 神经链需自装，EXE 内置）

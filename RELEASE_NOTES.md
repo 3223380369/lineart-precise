@@ -1,5 +1,24 @@
-# lineart-precise v1.31.0
+# lineart-precise v1.31.1
 
+高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.31.1 blueprint 场景路由标定（ensemble 全指标最优）
+
+**分域标定**（benchmarks/domain_calib.py，226 张真实图按类型分 11 组 × 6 配置）：
+
+| 域 | ensemble | dexined | fdog | adaptive | xdog |
+|---|---|---|---|---|---|
+| photo（BSDS500 真值 F1） | 0.580 | **0.631** | 0.467 | 0.479 | 0.477 |
+| photo/lineart（picsum 覆盖） | **0.900** | 0.869 | 0.481 | 0.523 | 0.525 |
+| blueprint 特征照片（覆盖） | 0.726 | 0.826 | 0.492 | 0.549 | 0.539 |
+| **官方 blueprint.png（端到端）** | **覆盖 0.996 / 中央墨 0.038** | 0.992 / **0.232 残留** | 0.992 / 干净 | — | — |
+| art（4 GT 均值 F1） | 0.727 | 0.727 | 0.806 | 0.814 | **0.819** |
+
+**修正**：blueprint 场景 semantic fdog → **ensemble**（官方蓝图双指标全优：覆盖最高 + 中央空旷区最干净；dexined 蓝底响应残留 0.232）。其余场景路由维持（photo 域 dexined 优势记录待扩充标定；sketch 域 xdog +0.09 中等维持默认；prenorm 全域负增益确认默认 off 正确）。
+
+**清理**：4 张 JPEG 截断图从基准集剔除；`benchmarks/domain_calib.py` 入库（分域标定可复现）。
+
+## v1.31.0 R2V 式两阶段归一化前置（prenorm，灰度渐变域 +24~29pp）
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
 
 ## v1.31.0 R2V 式两阶段归一化前置（prenorm，灰度渐变域 +24~29pp）
@@ -94,9 +113,9 @@
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.31.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.31.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.31.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.31.1-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.31.1-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.31.1-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 

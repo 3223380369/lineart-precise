@@ -38,7 +38,10 @@ SCENE_PARAMS = {
         "merge_edges": False,
     },
     "blueprint": {
-        "semantic": "fdog",
+        # v1.31.1 标定（官方 blueprint.png 端到端）：ensemble 覆盖
+        # 0.996 + 中央空旷区墨占 0.038（最干净）；fdog 0.992/干净；
+        # dexined 0.992/中央 0.232 蓝底响应残留。ensemble 双指标全优。
+        "semantic": "ensemble",
         "denoise": 0.3,
         "illumination": 0.6,
         "min_area": 12,
