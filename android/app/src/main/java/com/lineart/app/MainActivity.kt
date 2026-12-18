@@ -372,8 +372,15 @@ class MainActivity : AppCompatActivity() {
                 // neural 共享神经后处理链与渲染端配置）。v1.19.1 起
                 // 推理边长按设备内存自适应（2048→…→256），降档时
                 // 管线自动放大 ink 至渲染分辨率，状态栏透明告知档位
+                //
+                // v1.30.0 CAD 预设跳过神经链：细线截图（1-2px 工程线）
+                // 上 Kotlin ensemble 语义图直通管线致网格响应全出
+                // （实测 1920×1080 CAD 截图墨占 0.978 整图涂黑，F1 0.018）；
+                // fdog 传统链全分辨率处理 F1 0.951。lineart 场景预设时
+                // semanticPath=null → bridge 走 fdog 传统语义（与桌面
+                // CLI 默认一致），状态栏透明告知档位切换。
                 val semanticPath: String?
-                if (useNeural) {
+                if (useNeural && scene != "lineart") {
                     runOnUiThread { setStatus(getString(R.string.neural_running), LEVEL_INFO) }
                     val inkFile = File(cacheDir, "neural_ink.png")
                     val inferMs = NeuralEngine.run(applicationContext,
@@ -384,6 +391,14 @@ class MainActivity : AppCompatActivity() {
                         // 自动托底降级（DexiNed→informative），实际档位透明告知
                         setStatus(getString(R.string.neural_done_ensemble, inferMs,
                                 NeuralEngine.lastSide, modeLabel()), LEVEL_INFO)
+                    }
+                } else if (useNeural && scene == "lineart") {
+                    runOnUiThread {
+                        setStatus(getString(R.string.cad_fdog_running), LEVEL_INFO)
+                    }
+                    semanticPath = null
+                    runOnUiThread {
+                        setStatus(getString(R.string.cad_fdog_done), LEVEL_INFO)
                     }
                 } else {
                     semanticPath = semanticFile?.absolutePath

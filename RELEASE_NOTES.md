@@ -1,6 +1,24 @@
-# lineart-precise v1.29.4
+# lineart-precise v1.30.0
 
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.30.0 场景路由语义化——CAD 预设细线场景修复
+
+**用户实测**："二维 CAD 截图不就几根线吗，这个最简单的都处理不了"。1920×1080 真实感 CAD 截图（1-8px 工程线+网格背景）× 全语义对照实测：
+
+| 语义 | 线召回 | F1 | 墨占比 |
+|---|---|---|---|
+| ensemble（APK 默认） | 1.000 | **0.724** | 0.022 |
+| **fdog** | 0.976 | **0.951** | **0.008** |
+| **adaptive** | 1.000 | **0.948** | **0.009** |
+
+**两个根因**：
+1. **细线域神经链精确率崩**：线召回全部 1.000（细线未被下采样摧毁），但 ensemble 输出墨量是传统链的 **2.75 倍**（网格背景响应+线条粗化）——F1 被精确率拉垮
+2. **APK 灾难放大**：Kotlin ensemble ink 图作为语义图直通管线（语义图置信度 100% 直通）→ 网格响应全出 → 实测 **墨占 0.978 整图涂黑、F1 0.018**
+
+**修复（Android CAD 预设路由 fdog）**：`MainActivity` lineart 场景预设时跳过 Kotlin 神经链，`semanticPath=null` → bridge 走 fdog 传统语义（与桌面 CLI 默认一致）——**实测修复路径 F1 0.951**（fdog+lineart 场景+bridge 参数端到端）。状态栏透明告知档位切换。线宽梯度标定（1/2/4/8px）确认传统链全宽度碾压、无粗线翻车边界；非 CAD 域对照确认水墨域 ensemble 仍优——路由仅限 lineart 预设显式场景，窄修复不翻车。
+
+**基准工具**：`benchmarks/thinline_route.py`（细线截图×全语义对照+线宽梯度标定，模块级自执行）。
 
 ## v1.29.4 矢量化默认回退（用户实测锐度否决）
 
@@ -60,9 +78,9 @@
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.29.4-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.29.4-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.29.4-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.30.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.30.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.30.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 

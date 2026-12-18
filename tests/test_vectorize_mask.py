@@ -79,8 +79,10 @@ def test_rectangle_closed():
 
 
 def test_circle():
-    m = np.zeros((30, 30), dtype=bool)
-    cv2.circle(m, (15, 15), 8, 1, thickness=1)
+    # cv2 4.10 不接受 bool 数组作画布——uint8 构造后转 bool
+    m8 = np.zeros((30, 30), dtype=np.uint8)
+    cv2.circle(m8, (15, 15), 8, 1, thickness=1)
+    m = m8.astype(bool)
     r = vectorize_mask(m)
     assert r.any()
     # 圆仍在（面积不减太多）

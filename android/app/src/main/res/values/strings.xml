@@ -41,6 +41,8 @@
     <string name="neural_running">神经推理中，请稍候…</string>
     <string name="neural_done">神经推理完成（%1$d ms，%2$d px），正在精化线条…</string>
     <string name="neural_done_ensemble">神经推理完成（%1$d ms，%2$d px，%3$s），正在精化线条…</string>
+    <string name="cad_fdog_running">CAD 预设：细线场景走传统流线语义（fdog，细线最优档），跳过神经推理…</string>
+    <string name="cad_fdog_done">细线优化档完成（fdog 传统语义），正在精化线条…</string>
     <string name="neural_mode_ensemble">ensemble 三语义融合（DexiNed + 线稿模型 + 梯度，最优档）</string>
     <string name="neural_mode_dexined">DexiNed 边缘单模型（托底档）</string>
     <string name="neural_mode_informative">线稿模型单模型（托底档）</string>
