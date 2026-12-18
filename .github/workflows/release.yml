@@ -95,6 +95,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # v1.29.3：pin Python 3.12——ubuntu-latest 系统 python3 已升 3.13，
+      # cgi 模块被移除（PEP 594），Chaquopy generateReleasePythonRequirements
+      # 任务 import cgi 失败致 APK 构建崩（v1.29.3 首次 tag 实测）。
+      # Windows/Linux job 均已 setup-python pin 3.12，此处对齐。
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
