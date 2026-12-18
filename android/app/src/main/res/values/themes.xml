@@ -1,20 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- v1.14.0：固定浅色主题（原 DayNight + 强制白背景在系统暗色模式下
-         文字变浅而背景仍白，对比度崩溃）。全部控件显式配色，见 colors.xml -->
-    <style name="Theme.LineArt" parent="Theme.AppCompat.Light.NoActionBar">
+    <!-- v1.35.0 Material 3 迁移：Theme.Material3.DayNight——系统深浅色
+         自动适配（values-night 色板），M3 组件样式自动应用。
+         v1.14.0 固定浅色的原因（DayNight 下对比度崩溃）由 M3 的
+         色彩角色系统（colorSurface/colorOnSurface 成对切换）解决。
+         显式配色保留（对照 colors.xml），M3 角色属性映射到项目色板。 -->
+    <style name="Theme.LineArt" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/bg_page</item>
         <item name="android:statusBarColor">@color/bg_card</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/text_on_primary</item>
+        <item name="colorSurface">@color/bg_card</item>
+        <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorAccent">@color/accent</item>
         <item name="colorControlActivated">@color/accent</item>
         <item name="colorControlNormal">@color/text_secondary</item>
     </style>
 
-    <!-- v1.15.0 大图预览：沉浸全屏黑底（看线稿对比度最佳） -->
-    <style name="Theme.LineArt.Preview" parent="Theme.AppCompat.NoActionBar">
+    <!-- v1.15.0 大图预览：沉浸全屏黑底（看线稿对比度最佳，深浅模式
+         均保持黑底——线稿对比度最佳）。 -->
+    <style name="Theme.LineArt.Preview" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowBackground">#000000</item>
         <item name="android:statusBarColor">#000000</item>
         <item name="android:windowLightStatusBar">false</item>

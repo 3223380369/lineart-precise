@@ -95,6 +95,8 @@ android {
 dependencies {
     implementation 'androidx.core:core-ktx:1.12.0'
     implementation 'androidx.appcompat:appcompat:1.6.1'
+    // v1.35.0 Material 3 主题迁移：DayNight 深浅自适应 + M3 组件
+    implementation 'com.google.android.material:material:1.11.0'
     // v1.18.0 神经先验：Chaquopy 预编译索引无 onnxruntime，神经推理
     // 经官方 onnxruntime-android（Java API）在 Kotlin 侧完成
     // （NeuralEngine.kt），输出 ink 图经 semantic_map_path 走管线
