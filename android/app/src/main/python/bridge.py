@@ -25,7 +25,7 @@ from lineart.io import load_image, save_image
 def convert_file(in_path, out_path, detail=0.6, line_sensitivity=0.5,
                  thickness=1.0, binary=False, shape_mode=False,
                  semantic_map_path=None, scene=None, uniform_width=False,
-                 vectorize_mask=False):
+                 vectorize_mask=False, directional_denoise=0.0):
     """转换单张图片，返回 "宽x高, 耗时ms" 描述字符串。
 
     scene: None=自动检测（默认），或 "lineart"/"sketch"/"photo"/
@@ -54,6 +54,7 @@ def convert_file(in_path, out_path, detail=0.6, line_sensitivity=0.5,
         scene=str(scene) if scene else "auto",
         uniform_width=bool(uniform_width),
         vectorize_mask=bool(vectorize_mask),
+        directional_denoise=float(directional_denoise),
     )
     t0 = time.time()
     out = to_lineart(img, params, semantic_map=semantic_map)

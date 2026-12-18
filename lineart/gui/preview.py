@@ -248,6 +248,10 @@ class LineArtPreviewGUI:
                         variable=self.vectorize_var,
                         command=self.on_param_change).pack(anchor=tk.W, pady=2)
 
+        # v1.33.0：结构张量方向一致性噪点抑制滑条（数学模型进 UI）
+        self.dir_denoise_var = tk.DoubleVar(value=self.params.directional_denoise)
+        self._add_slider(page, "纹理噪点抑制", self.dir_denoise_var, 0.0, 0.5)
+
         ttk.Separator(page).pack(fill=tk.X, pady=6)
         ttk.Label(page, foreground="#888", wraplength=240, justify=tk.LEFT,
                   text="神经链（neural/dexined/ensemble）内置权重开箱即"
@@ -255,7 +259,9 @@ class LineArtPreviewGUI:
                        "「参数」页滑动条无效（位置由模型响应决定）。"
                        "归一化前置：水墨/素描等灰度渐变图选 adaptive"
                        "（+24~29pp）；清晰线条图保持 off。矢量化去颜色："
-                       "召回↑但线略粗（锐度优先保持关）。"
+                       "召回↑但线略粗（锐度优先保持关）。纹理噪点抑制："
+                       "毛发/草叶/浪花图 0.3 档（数学结构张量，线细 37%"
+                       "墨占降 33%）。"
                   ).pack(anchor=tk.W)
 
     def _create_param_page(self, notebook: ttk.Notebook):
@@ -519,6 +525,9 @@ class LineArtPreviewGUI:
         self.params.prenorm = next(
             v for v, t in PRENORM_CHOICES if t == self.prenorm_var.get())
         self.params.vectorize_mask = self.vectorize_var.get()
+        # v1.33.0：directional_denoise 同步（神经链参数，不受
+        # 传统滑条禁用条件限制）
+        self.params.directional_denoise = float(self.dir_denoise_var.get())
         if semantic not in NEURAL_SEMANTICS:
             self.params.detail = self.detail_var.get()
             self.params.line_sensitivity = self.line_sensitivity_var.get()

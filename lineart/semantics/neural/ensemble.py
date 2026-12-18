@@ -126,7 +126,14 @@ def ensemble_semantic(img_bgr, model_path=None, scale=1):
         dex = np.zeros((h, w), np.float32)
     if grad is None:
         grad = np.zeros((h, w), np.float32)
-    return _fuse(dex, inf, grad)
+    out = _fuse(dex, inf, grad)
+    # 输出尺寸守卫：任一分量异常路径若产生尺寸漂移（一次未复现的
+    # broadcast 崩溃的防御性收口——分量内部已有 resize 对齐，此处
+    # 兜底保证 ensemble 输出永远等于输入 h×w 的输出契约）
+    if out.shape != (h, w):
+        out = cv2.resize(out, (w, h),
+                         interpolation=cv2.INTER_LINEAR)
+    return np.clip(out, 0.0, 1.0).astype(np.float32)
 
 
 def _fuse(dex, inf, grad):

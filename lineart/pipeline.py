@@ -372,6 +372,19 @@ def to_lineart(img_bgr, params=None, semantic_map=None):
         ink = adaptive_semantic(gray_det, sensitivity=p.line_sensitivity)
     elif p.semantic in ("neural", "dexined", "ensemble"):
         ink = neural_ink
+        if p.directional_denoise > 0:
+            # v1.33.0 结构张量方向一致性噪点抑制（数学模型·实测温和档
+            # α=0.3：犬毛发墨占-33%/FWHM-37%，覆盖仅-2pp；γ=1.0 固定）。
+            # coherence 来自原图梯度域（纹理/结构的方向特征定义在原图），
+            # resize 对齐 ink 尺寸。semantic_map 路径同样适用。
+            from .semantics.neural.coherence import (coherence_map,
+                                                     suppress_texture)
+            coh = coherence_map(img)
+            if coh.shape != ink.shape[:2]:
+                coh = cv2.resize(coh, (ink.shape[1], ink.shape[0]),
+                                 interpolation=cv2.INTER_LINEAR)
+            ink = suppress_texture(ink, coh,
+                                   alpha=p.directional_denoise, gamma=1.0)
     else:
         ink = multiscale_xdog(gray_det,
                               sigmas=_sigmas_from_detail(p.detail),

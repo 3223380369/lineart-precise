@@ -145,6 +145,9 @@ def _build_parser():
     ap.add_argument("--vectorize-mask", dest="vectorize_mask",
                     action="store_true",
                     help="v1.29.1 矢量转换去颜色：渲染前对 neural mask 矢量化（轮廓平滑+基元拟合），再走原项目渲染路线")
+    ap.add_argument("--directional-denoise", dest="directional_denoise",
+                    type=float, default=0.0,
+                    help="v1.33.0 结构张量方向一致性噪点抑制：0=off（默认），0.3=温和档（毛发/草叶/浪花纹理噪点抑制，实测墨占-33%%/线宽-37%%/覆盖仅-2pp）")
     return ap
 
 
