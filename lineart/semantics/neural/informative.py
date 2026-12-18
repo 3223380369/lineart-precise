@@ -81,9 +81,24 @@ def _infer_full(sess, bgr):
     v1.27.1 关键修复：输出强制对齐输入尺寸——模型 UNet 上下采样
     对非 4 倍数边会 ceil 膨胀（实测 605→608、7→8、611→612），错位
     ink 进入管线使 mask/梯度数组尺寸不匹配，refine 阶段 IndexError
-    （用户实测 neural 单语义 "index 605 is out of bounds"）。"""
+    （用户实测 neural 单语义 "index 605 is out of bounds"）。
+
+    v1.29.3 极小图保护：UNet 内部 reflect pad 要求轴长 ≥ pad(3)+2，
+    min(h,w) < 16 的输入（1×1/2×2/3×3）在模型深层下采样后触发
+    "Pad reflect pre-pad (3) exceeds maximum allowed (1)" 直接崩
+    （stress_neural 实测）。先放大到 min 边 16px 推理，输出缩回
+    原尺寸——覆盖全图与 _infer_tiled 分块两条路径。"""
     rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
     h, w = bgr.shape[:2]
+    if min(h, w) < 16:
+        scale = 16.0 / min(h, w)
+        big = cv2.resize(rgb, (max(1, int(round(w * scale))),
+                               max(1, int(round(h * scale)))))
+        x = np.transpose(big.astype(np.float32) / 255.0, (2, 0, 1))[None]
+        y = sess.run(["output"], {"input": x})[0][0, 0]
+        if y.shape != (h, w):
+            y = cv2.resize(y, (w, h), interpolation=cv2.INTER_LINEAR)
+        return np.clip(y, 0.0, 1.0)
     x = np.transpose(rgb.astype(np.float32) / 255.0, (2, 0, 1))[None]
     y = sess.run(["output"], {"input": x})[0][0, 0]
     if y.shape != (h, w):

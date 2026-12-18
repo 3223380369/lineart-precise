@@ -1,6 +1,15 @@
-# lineart-precise v1.29.2
+# lineart-precise v1.29.3
 
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.29.3 健壮性全面升级
+
+**既有 60 项传统链压测基线全过（0 失败）。新增神经链专项压测 `benchmarks/stress_neural.py`（30 项：极端尺寸/极端内容 × ensemble、vectorize_mask 函数边界 9 项、权重异常托底、20 连发内存稳定性、批量并发）——发现并修复 2 个真实缺陷**：
+
+1. **极小图 ensemble 崩溃**（informative `_infer_full`）：1×1/2×2/3×3 输入原尺寸直送 UNet，内部 reflect pad 拒绝（"pre-pad (3) exceeds maximum allowed (1)"）直接崩。修复：min(h,w) < 16 时先放大到 16px 推理再缩回（覆盖全图与分块两条路径）。传统链 1×1 本有保护，神经链缺口补齐。
+2. **Python 端 ensemble 对坏权重无托底**：分量权重损坏/不兼容时 `DecodeError` 直接崩——README 记载的"DexiNed → informative → 传统"托底此前仅 Android 端实现。修复：分量级托底降级（dexined 失败→informative+梯度门控融合；informative 失败→dexined+梯度纯 noisy-OR；双双失败→纯梯度），`warnings.warn` 透明告知实际档位（对齐 Android 端"档位状态栏透明告知"原则）。
+
+**验证**：stress_neural 30/30 全过（含极小图 9 档尺寸、托底降级档位告知、内存峰值 <3.5GB、多线程批量）；全量 162 项测试分批回归全过（新增 `TestRobustness` 2 项守护：极小图不崩 + 坏权重托底且告警）。
 
 ## v1.29.2 默认开启矢量转换去颜色（116 图参数优化）
 

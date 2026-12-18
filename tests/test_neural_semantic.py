@@ -914,3 +914,36 @@ class TestEnsembleSemantic:
 
         ratio = ink_px("ensemble") / max(ink_px("dexined"), 1)
         assert ratio <= 1.6, f"ensemble 墨线放大 {ratio:.2f}x 超限（噪线风险）"
+
+
+class TestRobustness:
+    """v1.29.3 健壮性升级回归守护（stress_neural 30 项压测的单测锚点）。"""
+
+    def test_tiny_image_ensemble_no_crash(self):
+        """极小图（1×1/2×2/3×3）ensemble 不崩——informative _infer_full
+        reflect pad 保护（v1.29.3）。"""
+        import numpy as np
+        for hw in (1, 2, 3, 5):
+            img = np.full((hw, hw, 3), 128, np.uint8)
+            out = to_lineart(img, LineArtParams(semantic="ensemble"))
+            assert out.shape == (hw, hw)
+
+    def test_bad_weight_ensemble_fallback(self):
+        """坏 onnx 权重经显式 neural_model 注入 → 分量级托底降级不崩
+        （v1.29.3，对齐 Android 端托底语义），输出仍有效。"""
+        import os
+        import tempfile
+        import warnings as _w
+        import numpy as np
+        tmp = tempfile.mkdtemp(prefix="lineart_bad_")
+        bad = os.path.join(tmp, "dexined.onnx")
+        with open(bad, "wb") as f:
+            f.write(b"not an onnx file" * 100)
+        img = np.full((48, 48, 3), 200, np.uint8)
+        with _w.catch_warnings(record=True) as caught:
+            _w.simplefilter("always")
+            out = to_lineart(img, LineArtParams(semantic="ensemble",
+                                                neural_model=bad))
+        assert out is not None and out.shape == (48, 48)
+        assert any("ensemble 降级" in str(w.message) for w in caught), \
+            "托底降级必须 UserWarning 透明告知实际档位"

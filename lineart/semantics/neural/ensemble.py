@@ -63,6 +63,15 @@ def ensemble_semantic(img_bgr, model_path=None, scale=1):
     scale 语义与 dexined_semantic 一致（1/2，传递给 dexined 分量）。
     需双权重（lineart.onnx + dexined.onnx）齐备；缺失时报错指路。
     Session 复用各自缓存，重复调用零加载开销。
+
+    v1.29.3 分量级托底降级（对齐 Android 端权重异常托底语义）：
+    任一神经分量加载/推理失败（权重损坏/不兼容）时跳过该分量继续
+    融合，warnings.warn 透明告知实际档位——
+    - dexined 失败 → informative+梯度 门控融合（门控源保留）
+    - informative 失败 → dexined+梯度 纯 noisy-OR（v1.27.3 前行为，
+      门控源缺失不再误用 floor 权重）
+    - 双双失败 → 纯梯度语义
+    - 全部分量失败（含梯度——理论上不可能）→ RuntimeError
     """
     if not ensemble_available():
         raise FileNotFoundError(
@@ -77,14 +86,46 @@ def ensemble_semantic(img_bgr, model_path=None, scale=1):
         bgr = np.clip(bgr * 255.0 if bgr.max() <= 1.0 else bgr,
                       0, 255).astype(np.uint8)
     h, w = bgr.shape[:2]
-    maps = []
-    for m in (dexined_semantic(bgr, model_path, scale=scale),
-              neural_semantic(bgr, model_path),
-              _gradient_semantic(bgr)):
+    import warnings
+    maps = {}
+    errors = []
+    for name, fn in (
+            ("dexined", lambda: dexined_semantic(bgr, model_path,
+                                                 scale=scale)),
+            ("informative", lambda: neural_semantic(bgr, model_path)),
+            ("gradient", lambda: _gradient_semantic(bgr))):
+        try:
+            m = fn()
+        except Exception as e:  # noqa: BLE001 权重损坏/不兼容 → 托底
+            errors.append(f"{name}={type(e).__name__}")
+            continue
         if m.shape != (h, w):
             m = cv2.resize(m, (w, h))
-        maps.append(m)
-    dex, inf, grad = maps
+        maps[name] = m
+    if not maps:
+        raise RuntimeError("ensemble 全部分量推理失败（" + "; ".join(errors)
+                           + "）")
+    dex = maps.get("dexined")
+    inf = maps.get("informative")
+    grad = maps.get("gradient")
+    if errors:
+        if inf is None and dex is None:
+            tier = "纯梯度（最低档）"
+        elif inf is None:
+            tier = "dexined+梯度 纯 noisy-OR（无门控）"
+        else:
+            tier = "informative+梯度 门控融合"
+        warnings.warn(f"ensemble 降级（{'; '.join(errors)}）→ 实际档位：{tier}",
+                      stacklevel=2)
+    if dex is None and inf is None:
+        return grad
+    if inf is None:
+        return np.clip(1.0 - (1.0 - dex) * (1.0 - grad),
+                       0.0, 1.0).astype(np.float32)
+    if dex is None:
+        dex = np.zeros((h, w), np.float32)
+    if grad is None:
+        grad = np.zeros((h, w), np.float32)
     return _fuse(dex, inf, grad)
 
 
