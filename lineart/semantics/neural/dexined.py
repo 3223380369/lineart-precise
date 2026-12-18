@@ -29,6 +29,7 @@ import cv2
 import numpy as np
 
 from .informative import _try_ort
+from .ort_session import create_session
 
 _DEXINED_NAME = "dexined.onnx"
 _DEXINED_SOURCE = ("https://hf-mirror.com/opencv/"
@@ -245,8 +246,8 @@ def dexined_semantic(img_bgr, model_path=None, scale=1):
         dyn = _dexined_dynamic_model(path)
         if dyn is not None:
             if _DEXINED_DYN_SESSION["path"] != dyn:
-                _DEXINED_DYN_SESSION["sess"] = ort.InferenceSession(
-                    dyn, providers=["CPUExecutionProvider"])
+                # v1.34.0 统一 session 工厂：线程治理+禁 spinning
+                _DEXINED_DYN_SESSION["sess"] = create_session(dyn)
                 _DEXINED_DYN_SESSION["path"] = dyn
             # v1.27.2：推理尺寸 16 倍数对齐——DexiNed 多 block 上下
             # 采样路径倍数不同（4/2 混合），非 16 倍数输入内部 Concat
@@ -266,8 +267,8 @@ def dexined_semantic(img_bgr, model_path=None, scale=1):
             return np.clip(edge, 0.0, 1.0).astype(np.float32)
         # onnx 包不可用：图手术失败，回退 scale=1
     if _DEXINED_SESSION["path"] != path:
-        _DEXINED_SESSION["sess"] = ort.InferenceSession(
-            path, providers=["CPUExecutionProvider"])
+        # v1.34.0 统一 session 工厂：线程治理+禁 spinning
+        _DEXINED_SESSION["sess"] = create_session(path)
         _DEXINED_SESSION["path"] = path
     inp = cv2.resize(bgr, (_DEXINED_W, _DEXINED_H)).astype(np.float32)
     inp -= _DEXINED_MEAN

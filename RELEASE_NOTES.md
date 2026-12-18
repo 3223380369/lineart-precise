@@ -1,5 +1,20 @@
-# lineart-precise v1.33.0
+# lineart-precise v1.34.0
 
+高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
+
+## v1.34.0 ORT session 统一工厂（健壮性加强·联网研究落地）
+
+**联网研究**（ORT Thread management/Memory 官方文档）：管线 4 个 session（informative / dexined 静态 / dexined 动态 / stats）各自默认创建全核线程池（2 核机 4×2=8 线程）且默认 spinning 自旋（空闲 session 也自旋占 CPU）——多 session 线程竞争 + 空闲 CPU 浪费。
+
+**实施**：`ort_session.py` 统一工厂（6 处裸 InferenceSession 全部替换）：
+- 显式 `intra_op_num_threads` = 物理核数（多 session 总量显式可控）
+- **禁 spinning**（session.intra_op.allow_spinning=0——空闲不自旋）
+- graph_optimization_level ENABLE_ALL 保持
+- 全局共享线程池（use_per_session_threads=False）需 Env 层 CreateEnvWithGlobalThreadPools——Python 层无此 API，fallback 为 per-session 显式限核
+
+**验证**：工厂创建+推理 OK；**限 1 线程慢 84%（4672 vs 2537ms）否决全单线程方案**——保持全核 2 线程；禁 spinning 性能无损（2510 vs 2513ms）；多 session 线程总量可控；3 处 session 全部过工厂、坏模型报错路径保持；tests/test_ort_session.py 4 项 + 神经模块回归全过。
+
+## v1.33.0 结构张量方向一致性噪点抑制（数学模型·全程优化语义阶段）
 高精度「图片 → 白底黑线」线稿转换器：亚像素级线条定位、场景自适应、外形保真双渲染路线、三级神经语义（neural / dexined / ensemble 三语义 noisy-OR 融合）。免安装桌面版与 Android 版随 Releases 发布；**v1.24.0 起桌面 EXE 内置双 fp32 神经权重与 onnxruntime 运行时，`--semantic ensemble` 开箱即用**。
 
 ## v1.33.0 结构张量方向一致性噪点抑制（数学模型·全程优化语义阶段）
@@ -151,9 +166,9 @@
 
 | 文件 | 平台 | 说明 |
 |---|---|---|
-| `lineart-1.33.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
-| `lineart-1.33.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
-| `lineart-1.33.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
+| `lineart-1.34.0-windows-x64.exe` | Windows 10/11 x64 | 免安装单文件；双击进 GUI，命令行当 CLI；内置双神经权重 + ORT |
+| `lineart-1.34.0-android-arm64.apk` | Android 8.0+（arm64） | 选图 → 调参 → 转换 → 保存，管线与桌面版同源；双权重 ensemble 默认 |
+| `lineart-1.34.0-linux-x64` | Linux x86-64（glibc 2.28+） | 免安装单文件 CLI；内置双神经权重 + ORT |
 
 ## 系统要求
 

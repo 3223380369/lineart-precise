@@ -26,6 +26,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .ort_session import create_session
+
 _MODEL_NAME = "lineart.onnx"
 _MODEL_SOURCE = ("https://hf-mirror.com/rocca/"
                  "informative-drawings-line-art-onnx (resolve/main/lineart.onnx)")
@@ -164,8 +166,8 @@ def _get_stats_session(model_path):
             model.graph.output.append(
                 helper.make_tensor_value_info(sn, TensorProto.FLOAT,
                                               [1, "C", "H", "W"]))
-        _STATS_SESSION["sess"] = ort.InferenceSession(
-            model.SerializeToString(), providers=["CPUExecutionProvider"])
+        # v1.34.0 统一 session 工厂：线程治理+禁 spinning
+        _STATS_SESSION["sess"] = create_session(model.SerializeToString())
         _STATS_SESSION["path"] = model_path
     return _STATS_SESSION["sess"]
 
@@ -220,8 +222,8 @@ def _build_global_norm_session(model_path, bgr, ds_size=_DS_SIZE):
                 model.graph.node.insert(j + 1, add_n)
                 break
 
-    return ort.InferenceSession(model.SerializeToString(),
-                                providers=["CPUExecutionProvider"])
+    # v1.34.0 统一 session 工厂：线程治理+禁 spinning
+    return create_session(model.SerializeToString())
 
 
 def _memory_budget_tile(h, w, budget=_MEMORY_BUDGET):
@@ -263,8 +265,8 @@ def neural_semantic(img_bgr, model_path=None):
             "或通过 params.neural_model / CLI --neural-model 显式指定。"
             f"权重来源：{_MODEL_SOURCE}")
     if _SESSION["path"] != path:
-        _SESSION["sess"] = ort.InferenceSession(
-            path, providers=["CPUExecutionProvider"])
+        # v1.34.0 统一 session 工厂：线程治理+禁 spinning
+        _SESSION["sess"] = create_session(path)
         _SESSION["path"] = path
     bgr = np.asarray(img_bgr)
     if bgr.ndim == 2:
