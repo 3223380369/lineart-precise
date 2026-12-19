@@ -59,10 +59,12 @@
     <string name="preset_cad">CAD</string>
     <string name="preset_illus">插画</string>
     <string name="preset_photo">照片</string>
+    <string name="preset_cg">CG精修</string>
     <string name="preset_hint_auto">自动检测图片类型（像素画 / 蓝图 / 手绘扫描 / 数字线稿 / 照片），推荐首选；手动调过的参数优先于预设</string>
     <string name="preset_hint_cad">工程图 / 矢量渲染 / 数字线稿：标准管线，最高几何与亚像素精度</string>
     <string name="preset_hint_illus">手绘 / 漫画 / 扫描稿：自适应阈值语义，强化铅笔弱线检出</string>
     <string name="preset_hint_photo">照片 / 自然图像：FDoG 流场语义提取主体轮廓，抑制皮肤与纹理噪线</string>
+    <string name="preset_hint_cg">CG / 精修高光插画：XDoG 实线风格（k=2.2），五官实线闭合完整，高光留白与结构平衡</string>
     <string name="btn_share">分享</string>
     <string name="switch_uniform">统一线宽（忽略原图粗细）</string>
     <string name="switch_vectorize">矢量化去颜色（召回↑，线略粗）</string>

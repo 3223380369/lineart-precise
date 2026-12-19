@@ -407,7 +407,8 @@ def to_lineart(img_bgr, params=None, semantic_map=None):
     else:
         ink = multiscale_xdog(gray_det,
                               sigmas=_sigmas_from_detail(p.detail),
-                              eps=_eps_from_sensitivity(p.line_sensitivity))
+                              eps=_eps_from_sensitivity(p.line_sensitivity),
+                              k=p.xdog_k)
 
     def _grad(g):
         if p.gradient_method == "farid":

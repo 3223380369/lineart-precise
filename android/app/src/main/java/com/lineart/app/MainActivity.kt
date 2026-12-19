@@ -226,6 +226,7 @@ class MainActivity : AppCompatActivity() {
                     R.id.preset_cad -> R.string.preset_hint_cad
                     R.id.preset_illus -> R.string.preset_hint_illus
                     R.id.preset_photo -> R.string.preset_hint_photo
+                    R.id.preset_cg -> R.string.preset_hint_cg
                     else -> R.string.preset_hint_auto
                 }
             )
@@ -489,6 +490,7 @@ class MainActivity : AppCompatActivity() {
         R.id.preset_cad -> "lineart"
         R.id.preset_illus -> "sketch"
         R.id.preset_photo -> "photo"
+        R.id.preset_cg -> "cg"
         else -> null
     }
 

@@ -60,6 +60,17 @@ SCENE_PARAMS = {
         "denoise": 0.55,
         "gradient_gamma": 0.6,
     },
+    # v1.37.0 CG 精修场景（用户实测驱动）：精修高光 CG/插画——
+    # XDoG k=2.2 五官实线闭合显著提升（analyzeImage 深度评估：
+    # 瞳孔+高光点+下眼睑全保留、辫子编织实线、结构增强非噪点）。
+    # k 走 params.xdog_k 新字段（multiscale_xdog v1.37.0 参数化）。
+    "cg": {
+        "semantic": "xdog",
+        "xdog_k": 2.2,
+        "denoise": 0.1,
+        "illumination": 0.2,
+        "line_sensitivity": 0.85,
+    },
 }
 
 SCENE_PRE = {

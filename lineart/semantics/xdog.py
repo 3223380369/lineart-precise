@@ -13,11 +13,16 @@ def xdog_response(gray, sigma, p=25.0, eps=0.012, phi=10.0, k=1.6):
     return np.clip(soft, 0.0, 1.0)
 
 
-def multiscale_xdog(gray, sigmas=(0.8, 1.8), p=25.0, eps=0.012, phi=10.0):
-    """多尺度 XDoG 融合。细尺度保细节，粗尺度保主轮廓，取逐点最强墨迹。"""
+def multiscale_xdog(gray, sigmas=(0.8, 1.8), p=25.0, eps=0.012, phi=10.0,
+                    k=1.6):
+    """多尺度 XDoG 融合。细尺度保细节，粗尺度保主轮廓，取逐点最强墨迹。
+
+    v1.37.0 k 参数化：CG 精修域实测 k=2.2 五官实线闭合显著提升
+    （analyzeImage 深度评估：瞳孔+高光点+下眼睑全保留）。
+    """
     inks = []
     for s in sigmas:
-        resp = xdog_response(gray, s, p=p, eps=eps, phi=phi)
+        resp = xdog_response(gray, s, p=p, eps=eps, phi=phi, k=k)
         inks.append(1.0 - resp)
     stack = np.stack(inks, axis=0)
     ink = stack.max(axis=0)

@@ -198,6 +198,18 @@
                         android:text="@string/preset_photo"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
+
+                    <RadioButton
+                        android:id="@+id/preset_cg"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minWidth="0dp"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:text="@string/preset_cg"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp" />
                 </RadioGroup>
 
                 <TextView
